@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calcul — Entraînement Progressif</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@300;400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #181c27;
+  --card: #1e2333;
+  --border: #2d3348;
+  --text: #e8e4d8;
+  --muted: #7a8099;
+  --accent: #f0b429;
+  --green: #2ecc71;
+  --red: #e74c3c;
+  --green-bg: rgba(46,204,113,0.12);
+  --red-bg: rgba(231,76,60,0.12);
+  --blue: #5b9cf6;
+  --purple: #b57bee;
+  --orange: #f8974a;
+  --teal: #4ecdc4;
+  --section-colors: var(--blue), var(--purple), var(--orange), var(--teal);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Source Sans 3', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* ── NAV ── */
+nav {
+  position: sticky; top: 0; z-index: 200;
+  background: rgba(15,17,23,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0.7rem 1.5rem;
+  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+}
+.nav-brand {
+  font-family: 'Lora', serif;
+  font-size: 1rem;
+  color: var(--accent);
+  margin-right: auto;
+  white-space: nowrap;
+}
+.nav-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  background: transparent;
+  white-space: nowrap;
+}
+.nav-pill:hover { color: var(--text); border-color: var(--muted); }
+.nav-pill.s0 { --c: var(--blue); }
+.nav-pill.s1 { --c: var(--purple); }
+.nav-pill.s2 { --c: var(--orange); }
+.nav-pill.s3 { --c: var(--teal); }
+.nav-pill.active { background: var(--c); border-color: var(--c); color: #fff; }
+
+/* ── SCORE BAR ── */
+.scorebar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem 1.5rem;
+  display: flex; align-items: center; gap: 1.5rem;
+  font-size: 0.78rem;
+}
+.score-item { display: flex; align-items: center; gap: 0.4rem; }
+.score-dot { width: 8px; height: 8px; border-radius: 50%; }
+.score-dot.g { background: var(--green); }
+.score-dot.r { background: var(--red); }
+.score-dot.p { background: var(--muted); }
+.score-num { font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+.score-num.g { color: var(--green); }
+.score-num.r { color: var(--red); }
+.score-num.p { color: var(--muted); }
+.score-track { flex: 1; height: 3px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.score-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--accent)); border-radius: 3px; transition: width 0.5s ease; width: 0%; }
+
+/* ── MAIN ── */
+main { max-width: 820px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; }
+
+/* ── SECTION ── */
+.section { margin-bottom: 4rem; scroll-margin-top: 4rem; }
+
+.section-header {
+  display: flex; align-items: center; gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+.section-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem; font-weight: 700;
+  color: var(--c);
+  letter-spacing: 0.1em;
+  border: 1px solid var(--c);
+  border-radius: 3px;
+  padding: 0.15rem 0.5rem;
+  flex-shrink: 0;
+}
+.section-title {
+  font-family: 'Lora', serif;
+  font-size: 1.55rem;
+  color: var(--text);
+}
+.section-divider {
+  height: 2px;
+  background: linear-gradient(90deg, var(--c) 0%, transparent 70%);
+  margin-bottom: 1.5rem;
+  border-radius: 2px;
+}
+
+/* ── COURS CARD ── */
+.cours-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--c);
+  border-radius: 8px;
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+.cours-toggle {
+  width: 100%;
+  display: flex; align-items: center; gap: 0.8rem;
+  padding: 0.9rem 1.2rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text);
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.cours-toggle:hover { background: rgba(255,255,255,0.02); }
+.cours-icon { color: var(--c); font-size: 1rem; }
+.cours-arrow { margin-left: auto; color: var(--muted); font-size: 0.8rem; transition: transform 0.3s; }
+.cours-arrow.open { transform: rotate(180deg); }
+.cours-body {
+  display: none;
+  padding: 0 1.4rem 1.4rem;
+  border-top: 1px solid var(--border);
+}
+.cours-body.visible { display: block; }
+
+.cours-body h4 {
+  font-family: 'Lora', serif;
+  font-size: 1rem;
+  color: var(--c);
+  margin: 1rem 0 0.4rem;
+}
+.cours-body p { font-size: 0.9rem; color: #b0b8cc; line-height: 1.7; margin-bottom: 0.5rem; }
+.cours-body ul { padding-left: 1.2rem; }
+.cours-body ul li { font-size: 0.9rem; color: #b0b8cc; margin-bottom: 0.3rem; }
+
+.rule-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.8rem 1.1rem;
+  margin: 0.8rem 0;
+  font-size: 0.9rem;
+}
+.rule-box .label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c);
+  margin-bottom: 0.4rem;
+}
+
+/* ── FRACTION ── */
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 0.15em;
+  font-family: 'JetBrains Mono', monospace;
+  line-height: 1.1;
+}
+.frac span:first-child { border-bottom: 1.5px solid currentColor; padding-bottom: 1px; }
+.frac span { font-size: 0.85em; padding: 0 2px; }
+.frac.big span { font-size: 1em; }
+.frac.sm span { font-size: 0.75em; }
+
+/* inline math */
+.m {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9em;
+  background: rgba(255,255,255,0.05);
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
+}
+
+/* ── EXERCISE ── */
+.ex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.ex-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.1rem 1.2rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  position: relative;
+}
+.ex-card:hover { border-color: rgba(255,255,255,0.12); }
+.ex-card.correct { border-color: var(--green); background: rgba(46,204,113,0.05); }
+.ex-card.wrong   { border-color: var(--red);   background: rgba(231,76,60,0.05); }
+
+.ex-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem; font-weight: 700;
+  color: var(--c);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.6rem;
+}
+.ex-stmt {
+  font-size: 1rem;
+  line-height: 1.8;
+  margin-bottom: 1rem;
+  color: var(--text);
+  min-height: 2.5rem;
+}
+
+.answer-row {
+  display: flex; align-items: center; gap: 0.7rem;
+  flex-wrap: wrap;
+}
+.answer-label { font-size: 0.82rem; color: var(--muted); flex-shrink: 0; }
+
+/* Input area — fraction-like or simple */
+.ans-wrap {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 0;
+}
+.ans-wrap.simple { flex-direction: row; align-items: center; }
+
+.ans-input {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 5px;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1rem;
+  text-align: center;
+  padding: 0.35rem 0.6rem;
+  width: 80px;
+  transition: border-color 0.3s, background 0.3s;
+  outline: none;
+}
+.ans-input:focus { border-color: var(--c); }
+.ans-input.correct { border-color: var(--green); background: var(--green-bg); color: var(--green); }
+.ans-input.wrong   { border-color: var(--red);   background: var(--red-bg);   color: var(--red);   }
+
+.frac-input { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.frac-bar { width: 80px; height: 1.5px; background: var(--border); border-radius: 2px; margin: 1px 0; transition: background 0.3s; }
+.frac-bar.correct { background: var(--green); }
+.frac-bar.wrong   { background: var(--red); }
+
+.check-btn {
+  background: var(--c);
+  border: none;
+  border-radius: 5px;
+  color: #fff;
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  flex-shrink: 0;
+}
+.check-btn:hover { opacity: 0.85; }
+.check-btn:disabled { opacity: 0.4; cursor: default; }
+
+.feedback {
+  font-size: 0.8rem;
+  margin-top: 0.6rem;
+  min-height: 1.2rem;
+  font-weight: 600;
+}
+.feedback.ok { color: var(--green); }
+.feedback.ko { color: var(--red); }
+
+/* correction shown */
+.correction-text {
+  display: none;
+  font-size: 0.8rem;
+  color: #b0c4de;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.7rem;
+  background: rgba(255,255,255,0.04);
+  border-radius: 4px;
+  line-height: 1.6;
+}
+.correction-text.visible { display: block; }
+
+/* category label */
+.cat-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.75rem;
+  margin-top: 1.5rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.cat-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* tries indicator */
+.tries { position: absolute; top: 0.75rem; right: 0.9rem; display: flex; gap: 3px; }
+.try-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border); }
+.try-dot.used { background: var(--red); }
+.try-dot.ok { background: var(--green); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  .ex-grid { grid-template-columns: 1fr; }
+  nav { gap: 0.5rem; }
+  .nav-pill { font-size: 0.65rem; padding: 0.25rem 0.6rem; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-brand">✦ Calcul — Entraînement progressif</span>
+  <button class="nav-pill s0" onclick="jumpTo('s0')">Fractions</button>
+  <button class="nav-pill s1" onclick="jumpTo('s1')">Relatifs</button>
+  <button class="nav-pill s2" onclick="jumpTo('s2')">Distributivité</button>
+  <button class="nav-pill s3" onclick="jumpTo('s3')">Identités</button>
+</nav>
+
+<div class="scorebar">
+  <div class="score-item"><div class="score-dot g"></div><span class="score-num g" id="sc-ok">0</span><span style="color:var(--muted)">correct</span></div>
+  <div class="score-item"><div class="score-dot r"></div><span class="score-num r" id="sc-ko">0</span><span style="color:var(--muted)">erreurs</span></div>
+  <div class="score-item"><div class="score-dot p"></div><span class="score-num p" id="sc-tot">0</span><span style="color:var(--muted)">tentatives</span></div>
+  <div class="score-track"><div class="score-fill" id="score-fill"></div></div>
+</div>
+
+<main id="root"></main>
+
+<script>
+/* ════════════════════════════════════════════════
+   HELPER — HTML pour une fraction a/b
+   ================================================ */
+function F(a, b, cls='') {
+  return `<span class="frac ${cls}"><span>${a}</span><span>${b}</span></span>`;
+}
+
+/* ════════════════════════════════════════════════
+   INPUT SIMPLE
+   ================================================ */
+function inputSimple(id, placeholder='?') {
+  return `<div class="answer-row">
+    <span class="answer-label">Réponse :</span>
+    <input class="ans-input" id="${id}" placeholder="${placeholder}" autocomplete="off" spellcheck="false">
+    <button class="check-btn" onclick="checkSimple('${id}')">Vérifier</button>
+  </div>
+  <div class="feedback" id="${id}-fb"></div>
+  <div class="correction-text" id="${id}-corr"></div>`;
+}
+
+/* ════════════════════════════════════════════════
+   INPUT FRACTION (num + denom séparés)
+   ================================================ */
+function inputFrac(id) {
+  return `<div class="answer-row">
+    <span class="answer-label">Réponse :</span>
+    <div class="frac-input">
+      <input class="ans-input" id="${id}-n" placeholder="num" style="width:70px">
+      <div class="frac-bar" id="${id}-bar"></div>
+      <input class="ans-input" id="${id}-d" placeholder="dén" style="width:70px">
+    </div>
+    <button class="check-btn" onclick="checkFrac('${id}')">Vérifier</button>
+  </div>
+  <div class="feedback" id="${id}-fb"></div>
+  <div class="correction-text" id="${id}-corr"></div>`;
+}
+
+/* ════════════════════════════════════════════════
+   SCORE MANAGEMENT
+   ================================================ */
+let okCount=0, koCount=0, totCount=0, maxCorrect=0;
+
+function countMaxCorrect() {
+  // count total checkable exercises
+  return document.querySelectorAll('.check-btn').length;
+}
+
+function addOk() { okCount++; totCount++; updateScore(); }
+function addKo() { koCount++; totCount++; updateScore(); }
+function updateScore() {
+  document.getElementById('sc-ok').textContent = okCount;
+  document.getElementById('sc-ko').textContent = koCount;
+  document.getElementById('sc-tot').textContent = totCount;
+  const total = document.querySelectorAll('.ex-card').length;
+  document.getElementById('score-fill').style.width = (okCount/total*100)+'%';
+}
+
+/* ════════════════════════════════════════════════
+   CHECK FUNCTIONS
+   ================================================ */
+// Parse a fraction string "a/b" or integer "a"
+function parseFracStr(s) {
+  s = s.trim().replace(',','.');
+  if (s.includes('/')) {
+    const p = s.split('/');
+    return parseFloat(p[0]) / parseFloat(p[1]);
+  }
+  return parseFloat(s);
+}
+
+function gcd(a,b) { a=Math.abs(a); b=Math.abs(b); while(b){[a,b]=[b,a%b];} return a; }
+
+// answer: { n, d } for fraction or { v } for decimal/int
+function checkFrac(id) {
+  const nEl = document.getElementById(id+'-n');
+  const dEl = document.getElementById(id+'-d');
+  const barEl = document.getElementById(id+'-bar');
+  const fb = document.getElementById(id+'-fb');
+  const corrEl = document.getElementById(id+'-corr');
+  const card = document.getElementById('card-'+id);
+  const btn = document.querySelector(`[onclick="checkFrac('${id}')"]`);
+
+  const n = parseFloat(nEl.value.trim().replace(',','.'));
+  const d = parseFloat(dEl.value.trim().replace(',','.'));
+  if (isNaN(n)||isNaN(d)||d===0) { fb.textContent='⚠ Remplis numérateur et dénominateur.'; fb.className='feedback ko'; return; }
+
+  const ans = window['ans_'+id];
+  const correct = Math.abs(n/d - ans.n/ans.d) < 0.001;
+
+  [nEl,dEl].forEach(el => { el.className = 'ans-input '+(correct?'correct':'wrong'); });
+  barEl.className = 'frac-bar '+(correct?'correct':'wrong');
+  fb.textContent = correct ? '✓ Correct !' : `✗ Pas tout à fait… Réessaie !`;
+  fb.className = 'feedback '+(correct?'ok':'ko');
+
+  if (correct) {
+    card.classList.add('correct'); card.classList.remove('wrong');
+    btn.disabled = true;
+    addOk();
+    corrEl.className='correction-text';
+  } else {
+    card.classList.add('wrong'); card.classList.remove('correct');
+    const g = gcd(Math.abs(ans.n), Math.abs(ans.d));
+    corrEl.innerHTML = ans.hint || `Réponse : ${F(ans.n/g, ans.d/g)}`;
+    corrEl.className='correction-text visible';
+    addKo();
+  }
+}
+
+function checkSimple(id) {
+  const el = document.getElementById(id);
+  const fb = document.getElementById(id+'-fb');
+  const corrEl = document.getElementById(id+'-corr');
+  const card = document.getElementById('card-'+id);
+  const btn = document.querySelector(`[onclick="checkSimple('${id}')"]`);
+
+  const raw = el.value.trim().replace(',','.');
+  const val = parseFracStr(raw);
+  if (isNaN(val)) { fb.textContent='⚠ Entrer un nombre valide.'; fb.className='feedback ko'; return; }
+
+  const ans = window['ans_'+id];
+  const correct = Math.abs(val - ans.v) < 0.001;
+
+  el.className = 'ans-input '+(correct?'correct':'wrong');
+  fb.textContent = correct ? '✓ Correct !' : '✗ Pas tout à fait… Réessaie !';
+  fb.className = 'feedback '+(correct?'ok':'ko');
+
+  if (correct) {
+    card.classList.add('correct'); card.classList.remove('wrong');
+    btn.disabled = true;
+    addOk();
+    corrEl.className='correction-text';
+  } else {
+    card.classList.add('wrong'); card.classList.remove('correct');
+    corrEl.innerHTML = ans.hint || `Réponse : <span class="m">${ans.display || ans.v}</span>`;
+    corrEl.className='correction-text visible';
+    addKo();
+  }
+}
+
+/* ════════════════════════════════════════════════
+   NAV PILLS — active state on scroll
+   ================================================ */
+function jumpTo(id) {
+  document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.querySelectorAll('.nav-pill').forEach(p=>p.classList.remove('active'));
+      const s = e.target.id;
+      const pill = document.querySelector(`.nav-pill.${s}`);
+      if (pill) pill.classList.add('active');
+    }
+  });
+}, { threshold: 0.2 });
+
+/* ════════════════════════════════════════════════
+   COURS TOGGLE
+   ================================================ */
+function toggleCours(btn) {
+  const body = btn.parentElement.querySelector('.cours-body');
+  const arrow = btn.querySelector('.cours-arrow');
+  const open = body.classList.toggle('visible');
+  arrow.classList.toggle('open', open);
+}
+
+/* ════════════════════════════════════════════════
+   DATA — SECTIONS
+   ================================================ */
+const sections = [
+  /* ───────────────────────── S0 : FRACTIONS ───────────────────────── */
+  {
+    id: 's0',
+    cls: 's0',
+    color: 'var(--blue)',
+    title: 'Calcul fractionnaire',
+    num: '01',
+    cours: `
+<h4>Qu'est-ce qu'une fraction ?</h4>
+<p>Une fraction <b>a/b</b> représente <em>a parties</em> sur <em>b parties égales</em>. Le nombre du haut s'appelle le <b>numérateur</b>, celui du bas le <b>dénominateur</b> (toujours ≠ 0).</p>
+
+<div class="rule-box">
+  <div class="label">Égalité de fractions — Simplification</div>
+  <p>Deux fractions sont <b>égales</b> si l'on peut passer de l'une à l'autre en multipliant (ou divisant) numérateur <b>et</b> dénominateur par le même nombre non nul.</p>
+  <p style="margin-top:0.5rem">${F('a','b')} = ${F('a × k','b × k')} &nbsp;&nbsp;|&nbsp;&nbsp; Simplifier : diviser num et dén par leur PGCD.</p>
+  <p style="margin-top:0.5rem"><b>Exemple :</b> ${F('12','18')} = ${F('12 ÷ 6','18 ÷ 6')} = ${F('2','3')}</p>
+</div>
+
+<div class="rule-box">
+  <div class="label">Addition & Soustraction</div>
+  <p><b>Même dénominateur :</b> on additionne / soustrait les numérateurs.</p>
+  <p style="margin-top:0.4rem">${F('a','c')} + ${F('b','c')} = ${F('a + b','c')}</p>
+  <p style="margin-top:0.6rem"><b>Dénominateurs différents :</b> on réduit au même dénominateur (PPCM), puis on calcule.</p>
+  <p style="margin-top:0.4rem">${F('1','2')} + ${F('1','3')} = ${F('3','6')} + ${F('2','6')} = ${F('5','6')}</p>
+</div>
+
+<div class="rule-box">
+  <div class="label">Multiplication</div>
+  <p>On multiplie <b>numérateur × numérateur</b> et <b>dénominateur × dénominateur</b>.</p>
+  <p style="margin-top:0.4rem">${F('a','b')} × ${F('c','d')} = ${F('a × c','b × d')}</p>
+  <p style="margin-top:0.5rem"><b>Exemple :</b> ${F('3','4')} × ${F('2','9')} = ${F('6','36')} = ${F('1','6')}</p>
+</div>
+
+<div class="rule-box">
+  <div class="label">Division — on multiplie par l'inverse !</div>
+  <p>${F('a','b')} ÷ ${F('c','d')} = ${F('a','b')} × ${F('d','c')} = ${F('a × d','b × c')}</p>
+  <p style="margin-top:0.5rem"><b>Exemple :</b> ${F('5','6')} ÷ ${F('10','3')} = ${F('5','6')} × ${F('3','10')} = ${F('15','60')} = ${F('1','4')}</p>
+  <p style="margin-top:0.5rem;color:#f0b429"><b>⚠ Attention :</b> on ne divise jamais numérateur par numérateur !</p>
+</div>`,
+    categories: [
+      {
+        label: 'Égalité & simplification',
+        exercises: [
+          {
+            id:'f01', type:'frac',
+            stmt: `Simplifier : ${F('18','24','big')}`,
+            ans: {n:3,d:4, hint:`PGCD(18,24) = 6 → ${F('18÷6','24÷6')} = ${F('3','4')}`}
+          },
+          {
+            id:'f02', type:'frac',
+            stmt: `Simplifier : ${F('35','56','big')}`,
+            ans: {n:5,d:8, hint:`PGCD(35,56) = 7 → ${F('35÷7','56÷7')} = ${F('5','8')}`}
+          },
+          {
+            id:'f03', type:'frac',
+            stmt: `Compléter : ${F('3','5')} = ${F('?','20')} &nbsp; (trouver le numérateur)`,
+            ans: {n:12,d:20, hint:`On multiplie par 4 : 3×4 = 12 → ${F('12','20')}`}
+          },
+        ]
+      },
+      {
+        label: 'Addition & Soustraction',
+        exercises: [
+          {
+            id:'f04', type:'frac',
+            stmt: `Calculer : ${F('2','7','big')} + ${F('3','7','big')}`,
+            ans: {n:5,d:7, hint:`Même dénominateur : ${F('2+3','7')} = ${F('5','7')}`}
+          },
+          {
+            id:'f05', type:'frac',
+            stmt: `Calculer : ${F('5','6','big')} − ${F('1','4','big')}`,
+            ans: {n:7,d:12, hint:`PPCM(6,4)=12 : ${F('10','12')} − ${F('3','12')} = ${F('7','12')}`}
+          },
+          {
+            id:'f06', type:'frac',
+            stmt: `Calculer : ${F('3','4','big')} + ${F('1','6','big')}`,
+            ans: {n:11,d:12, hint:`PPCM=12 : ${F('9','12')} + ${F('2','12')} = ${F('11','12')}`}
+          },
+          {
+            id:'f07', type:'frac',
+            stmt: `Calculer : ${F('7','10','big')} − ${F('2','5','big')}`,
+            ans: {n:3,d:10, hint:`${F('7','10')} − ${F('4','10')} = ${F('3','10')}`}
+          },
+          {
+            id:'f08', type:'frac',
+            stmt: `Calculer : <span class="m">1</span> − ${F('3','8','big')}`,
+            ans: {n:5,d:8, hint:`1 = ${F('8','8')} → ${F('8','8')} − ${F('3','8')} = ${F('5','8')}`}
+          },
+        ]
+      },
+      {
+        label: 'Multiplication',
+        exercises: [
+          {
+            id:'f09', type:'frac',
+            stmt: `Calculer : ${F('3','5','big')} × ${F('5','9','big')}`,
+            ans: {n:1,d:3, hint:`${F('15','45')} = ${F('1','3')}`}
+          },
+          {
+            id:'f10', type:'frac',
+            stmt: `Calculer : ${F('4','7','big')} × ${F('3','8','big')}`,
+            ans: {n:3,d:14, hint:`${F('12','56')} = ${F('3','14')}`}
+          },
+          {
+            id:'f11', type:'frac',
+            stmt: `Calculer : ${F('5','6','big')} × <span class="m">12</span>`,
+            ans: {n:10,d:1, hint:`${F('5×12','6')} = ${F('60','6')} = 10`}
+          },
+        ]
+      },
+      {
+        label: 'Division',
+        exercises: [
+          {
+            id:'f12', type:'frac',
+            stmt: `Calculer : ${F('3','4','big')} ÷ ${F('9','8','big')}`,
+            ans: {n:2,d:3, hint:`${F('3','4')} × ${F('8','9')} = ${F('24','36')} = ${F('2','3')}`}
+          },
+          {
+            id:'f13', type:'frac',
+            stmt: `Calculer : ${F('5','6','big')} ÷ <span class="m">10</span>`,
+            ans: {n:1,d:12, hint:`${F('5','6')} × ${F('1','10')} = ${F('5','60')} = ${F('1','12')}`}
+          },
+          {
+            id:'f14', type:'frac',
+            stmt: `Calculer : ${F('7','3','big')} ÷ ${F('14','9','big')}`,
+            ans: {n:3,d:2, hint:`${F('7','3')} × ${F('9','14')} = ${F('63','42')} = ${F('3','2')}`}
+          },
+        ]
+      }
+    ]
+  },
+  /* ───────────────────────── S1 : RELATIFS ───────────────────────── */
+  {
+    id: 's1',
+    cls: 's1',
+    color: 'var(--purple)',
+    title: 'Nombres relatifs',
+    num: '02',
+    cours: `
+<h4>Notion de nombre relatif</h4>
+<p>Un nombre relatif possède un <b>signe</b> (+ ou −) et une <b>valeur absolue</b>. Sur une droite graduée, les positifs sont à droite de 0, les négatifs à gauche.</p>
+<p><b>Valeur absolue :</b> distance à 0. |−7| = 7, |+5| = 5.</p>
+
+<div class="rule-box">
+  <div class="label">Addition & Soustraction</div>
+  <p><b>Même signe :</b> on additionne les valeurs absolues et on garde le signe.</p>
+  <p style="margin-top:0.3rem">( +5 ) + ( +3 ) = +8 &nbsp;|&nbsp; ( −5 ) + ( −3 ) = −8</p>
+  <p style="margin-top:0.5rem"><b>Signes opposés :</b> on soustrait les valeurs absolues et on garde le signe du plus grand.</p>
+  <p style="margin-top:0.3rem">( +5 ) + ( −3 ) = +2 &nbsp;|&nbsp; ( +3 ) + ( −5 ) = −2</p>
+  <p style="margin-top:0.5rem"><b>Soustraire = ajouter l'opposé :</b></p>
+  <p style="margin-top:0.3rem">a − ( −b ) = a + b &nbsp;&nbsp; | &nbsp;&nbsp; a − ( +b ) = a + ( −b )</p>
+</div>
+
+<div class="rule-box">
+  <div class="label">Multiplication & Division</div>
+  <ul>
+    <li><b>Même signe</b> → résultat <b>positif</b> : ( −3 ) × ( −4 ) = +12</li>
+    <li><b>Signes différents</b> → résultat <b>négatif</b> : ( −3 ) × ( +4 ) = −12</li>
+  </ul>
+  <p style="margin-top:0.5rem;color:#f0b429">⚠ La règle des signes vaut aussi pour la division !</p>
+  <p style="margin-top:0.3rem">( −18 ) ÷ ( −3 ) = +6 &nbsp;|&nbsp; ( −18 ) ÷ ( +3 ) = −6</p>
+</div>
+
+<div class="rule-box">
+  <div class="label">Ordre et comparaison</div>
+  <p>Tout négatif est inférieur à tout positif. Parmi les négatifs, le plus proche de 0 est le plus grand : −2 > −8.</p>
+</div>`,
+    categories: [
+      {
+        label: 'Addition & Soustraction',
+        exercises: [
+          { id:'r01', type:'simple', stmt:`Calculer : <span class="m">(+8) + (−3)</span>`, ans:{v:5} },
+          { id:'r02', type:'simple', stmt:`Calculer : <span class="m">(−6) + (−4)</span>`, ans:{v:-10} },
+          { id:'r03', type:'simple', stmt:`Calculer : <span class="m">(+2) − (−5)</span>`, ans:{v:7, hint:`Soustraire −5 = ajouter +5 : 2 + 5 = 7`} },
+          { id:'r04', type:'simple', stmt:`Calculer : <span class="m">(−3) − (+7)</span>`, ans:{v:-10} },
+          { id:'r05', type:'simple', stmt:`Calculer : <span class="m">(−4) + (+9) + (−2)</span>`, ans:{v:3} },
+          { id:'r06', type:'simple', stmt:`Calculer : <span class="m">−12 − (−5) + (−3)</span>`, ans:{v:-10, hint:`−12 + 5 − 3 = −10`} },
+        ]
+      },
+      {
+        label: 'Multiplication & Division',
+        exercises: [
+          { id:'r07', type:'simple', stmt:`Calculer : <span class="m">(−4) × (+7)</span>`, ans:{v:-28} },
+          { id:'r08', type:'simple', stmt:`Calculer : <span class="m">(−6) × (−5)</span>`, ans:{v:30} },
+          { id:'r09', type:'simple', stmt:`Calculer : <span class="m">(+3) × (−8) × (−1)</span>`, ans:{v:24, hint:`(−24) × (−1) = +24`} },
+          { id:'r10', type:'simple', stmt:`Calculer : <span class="m">(−36) ÷ (−4)</span>`, ans:{v:9} },
+          { id:'r11', type:'simple', stmt:`Calculer : <span class="m">(+28) ÷ (−7)</span>`, ans:{v:-4} },
+          { id:'r12', type:'simple', stmt:`Calculer : <span class="m">(−5)²</span>`, ans:{v:25, hint:`(−5)² = (−5)×(−5) = +25`} },
+        ]
+      },
+      {
+        label: 'Expressions mêlées',
+        exercises: [
+          { id:'r13', type:'simple', stmt:`Calculer : <span class="m">3 × (−4) + (−2) × (−5)</span>`, ans:{v:-2, hint:`−12 + 10 = −2`} },
+          { id:'r14', type:'simple', stmt:`Calculer : <span class="m">(−2)³</span>`, ans:{v:-8, hint:`(−2)×(−2)×(−2) = 4×(−2) = −8`} },
+          { id:'r15', type:'simple', stmt:`Calculer : <span class="m">−2 × (3 − 7)</span>`, ans:{v:8, hint:`−2 × (−4) = +8`} },
+        ]
+      }
+    ]
+  },
+  /* ─────────────────────── S2 : DISTRIBUTIVITÉ ─────────────────────── */
+  {
+    id: 's2',
+    cls: 's2',
+    color: 'var(--orange)',
+    title: 'Distributivité',
+    num: '03',
+    cours: `
+<h4>Distributivité simple</h4>
+<p>On <b>distribue</b> le facteur extérieur sur chaque terme de la somme (ou différence) :</p>
+<div class="rule-box">
+  <div class="label">Formule</div>
+  <p><b>k × (a + b) = k×a + k×b</b></p>
+  <p style="margin-top:0.3rem"><b>k × (a − b) = k×a − k×b</b></p>
+  <p style="margin-top:0.5rem"><b>Exemple :</b> 3(2x + 5) = 6x + 15</p>
+  <p><b>Exemple négatif :</b> −2(x − 4) = −2x + 8 &nbsp; ⚠ attention aux signes !</p>
+</div>
+
+<h4>Double distributivité</h4>
+<p>Pour multiplier deux sommes, on distribue <b>chaque terme du premier facteur</b> sur chaque terme du second :</p>
+<div class="rule-box">
+  <div class="label">Formule</div>
+  <p><b>(a + b)(c + d) = ac + ad + bc + bd</b></p>
+  <p style="margin-top:0.5rem"><b>Exemple :</b> (x + 2)(x + 5) = x² + 5x + 2x + 10 = x² + 7x + 10</p>
+  <p style="margin-top:0.4rem"><b>Exemple avec − :</b> (x − 3)(x + 4) = x² + 4x − 3x − 12 = x² + x − 12</p>
+</div>`,
+    categories: [
+      {
+        label: 'Distributivité simple — développer',
+        exercises: [
+          {
+            id:'d01', type:'simple',
+            stmt:`Développer : <span class="m">3(2x + 5)</span><br>
+<span style="font-size:0.8rem;color:var(--muted)">Entrer le coefficient de x, ex: <b>6</b> si résultat = 6x+15. Ici entrer la valeur entière du coefficient de x.</span>`,
+            ans:{v:6, display:'6x + 15', hint:`3×2x = 6x et 3×5 = 15 → <b>6</b>x + 15`}
+          },
+          {
+            id:'d02', type:'simple',
+            stmt:`Développer : <span class="m">−4(x − 3)</span><br><span style="font-size:0.8rem;color:var(--muted)">Entrer le <b>terme constant</b> (sans x)</span>`,
+            ans:{v:12, display:'−4x + 12', hint:`−4×x = −4x et −4×(−3) = +12 → terme constant = <b>12</b>`}
+          },
+          {
+            id:'d03', type:'simple',
+            stmt:`Développer : <span class="m">5(3x − 2)</span><br><span style="font-size:0.8rem;color:var(--muted)">Entrer le <b>coefficient de x</b></span>`,
+            ans:{v:15, display:'15x − 10', hint:`5×3x = 15x et 5×(−2) = −10 → coefficient = <b>15</b>`}
+          },
+          {
+            id:'d04', type:'simple',
+            stmt:`Développer et réduire : <span class="m">2(x + 4) + 3(x − 1)</span><br><span style="font-size:0.8rem;color:var(--muted)">Entrer le <b>coefficient de x</b> du résultat final</span>`,
+            ans:{v:5, display:'5x + 5', hint:`2x+8 + 3x−3 = <b>5</b>x + 5`}
+          },
+          {
+            id:'d05', type:'simple',
+            stmt:`Développer et réduire : <span class="m">4(2x − 1) − 2(x + 3)</span><br><span style="font-size:0.8rem;color:var(--muted)">Entrer le <b>terme constant</b> du résultat final</span>`,
+            ans:{v:-10, display:'6x − 10', hint:`8x−4 − 2x−6 = 6x − <b>10</b>`}
+          },
+        ]
+      },
+      {
+        label: 'Double distributivité — développer',
+        exercises: [
+          {
+            id:'d06', type:'simple',
+            stmt:`Développer : <span class="m">(x + 3)(x + 2)</span><br><span style="font-size:0.8rem;color:var(--muted)">Entrer le <b>coefficient de x</b> (terme intermédiaire)</span>`,
+            ans:{v:5, display:'x² + 5x + 6', hint:`x²+2x+3x+6 = x² + <b>5</b>x + 6`}
+          },
+          {
+            id:'d07', type:'simple',
+            stmt:`Développer : <span class="m">(x − 4)(x + 1)</span><br><span style="font-size:0.8rem;color:var(--muted)">Entrer le <b>terme constant</b></span>`,
+            ans:{v:-4, display:'x² − 3x − 4', hint:`x²+x−4x−4 = x²−3x <b>−4</b>`}
+          },
+          {
+            id:'d08', type:'simple',
+            stmt:`Développer : <span class="m">(2x + 1)(x − 3)</span><br><span style="font-size:0.8rem;color:var(--muted)">Entrer le <b>coefficient de x</b></span>`,
+            ans:{v:-5, display:'2x² − 5x − 3', hint:`2x²−6x+x−3 = 2x² <b>−5</b>x − 3`}
+          },
+          {
+            id:'d09', type:'simple',
+            stmt:`Développer : <span class="m">(3x − 2)(x + 4)</span><br><span style="font-size:0.8rem;color:var(--muted)">Entrer le <b>terme constant</b></span>`,
+            ans:{v:-8, display:'3x² + 10x − 8', hint:`3x²+12x−2x−8 = 3x²+10x <b>−8</b>`}
+          },
+        ]
+      },
+      {
+        label: 'Factorisation',
+        exercises: [
+          {
+            id:'d10', type:'simple',
+            stmt:`Factoriser : <span class="m">6x + 9</span><br><span style="font-size:0.8rem;color:var(--muted)">Entrer le <b>facteur commun</b> (nombre entier)</span>`,
+            ans:{v:3, display:'3(2x + 3)', hint:`PGCD(6,9)=3 → <b>3</b>(2x+3)`}
+          },
+          {
+            id:'d11', type:'simple',
+            stmt:`Factoriser : <span class="m">10x² − 15x</span><br><span style="font-size:0.8rem;color:var(--muted)">Entrer le <b>facteur commun</b></span>`,
+            ans:{v:5, display:'5x(2x − 3)', hint:`PGCD=5x → <b>5</b>x(2x−3)`}
+          },
+        ]
+      }
+    ]
+  },
+  /* ─────────────────────── S3 : IDENTITÉS ─────────────────────── */
+  {
+    id: 's3',
+    cls: 's3',
+    color: 'var(--teal)',
+    title: 'Identités remarquables',
+    num: '04',
+    cours: `
+<h4>Les trois identités à connaître par cœur</h4>
+
+<div class="rule-box">
+  <div class="label">Carré d'une somme</div>
+  <p><b>(a + b)² = a² + 2ab + b²</b></p>
+  <p style="margin-top:0.4rem"><b>Exemple :</b> (x + 3)² = x² + 6x + 9</p>
+  <p style="margin-top:0.2rem"><b>Exemple :</b> (2x + 5)² = 4x² + 20x + 25</p>
+</div>
+
+<div class="rule-box">
+  <div class="label">Carré d'une différence</div>
+  <p><b>(a − b)² = a² − 2ab + b²</b></p>
+  <p style="margin-top:0.4rem"><b>Exemple :</b> (x − 4)² = x² − 8x + 16</p>
+  <p style="margin-top:0.2rem"><b>Exemple :</b> (3x − 1)² = 9x² − 6x + 1</p>
+</div>
+
+<div class="rule-box">
+  <div class="label">Différence de deux carrés</div>
+  <p><b>(a + b)(a − b) = a² − b²</b></p>
+  <p style="margin-top:0.4rem"><b>Exemple :</b> (x + 5)(x − 5) = x² − 25</p>
+  <p style="margin-top:0.5rem;color:#f0b429">⚠ Ici le terme en x disparaît complètement : +bx et −bx s'annulent !</p>
+</div>
+
+<div class="rule-box">
+  <div class="label">Utilisation en factorisation</div>
+  <p>On peut <b>reconnaître</b> une identité et factoriser dans l'autre sens :</p>
+  <p style="margin-top:0.3rem">x² − 9 = x² − 3² = (x+3)(x−3)</p>
+  <p style="margin-top:0.2rem">x² + 10x + 25 = (x+5)²</p>
+</div>`,
+    categories: [
+      {
+        label: '(a + b)² — Carré d\'une somme',
+        exercises: [
+          {
+            id:'i01', type:'simple',
+            stmt:`Développer : <span class="m">(x + 4)²</span><br><span style="font-size:0.8rem;color:var(--muted)">Entrer le <b>terme constant</b> du résultat</span>`,
+            ans:{v:16, display:'x² + 8x + 16', hint:`a=x, b=4 → x² + 2×4×x + 4² = x²+8x+<b>16</b>`}
+          },
+          {
+            id:'i02', type:'simple',
+            stmt:`Développer : <span class="m">(2x + 3)²</span><br><span style="font-size:0.8rem;color:var(--muted)">Entrer le <b>coefficient de x</b> (terme intermédiaire)</span>`,
+            ans:{v:12, display:'4x² + 12x + 9', hint:`a=2x, b=3 → 4x² + 2×2x×3 + 9 = 4x²+<b>12</b>x+9`}
+          },
+          {
+            id:'i03', type:'simple',
+            stmt:`Développer : <span class="m">(x + 1)²</span><br><span style="font-size:0.8rem;color:var(--muted)">Entrer le <b>coefficient de x</b></span>`,
+            ans:{v:2, display:'x² + 2x + 1', hint:`2×1×x = <b>2</b>x`}
+          },
+        ]
+      },
+      {
+        label: '(a − b)² — Carré d\'une différence',
+        exercises: [
+          {
+            id:'i04', type:'simple',
+            stmt:`Développer : <span class="m">(x − 5)²</span><br><span style="font-size:0.8rem;color:var(--muted)">Entrer le <b>terme constant</b></span>`,
+            ans:{v:25, display:'x² − 10x + 25', hint:`a=x, b=5 → x²−10x+<b>25</b>`}
+          },
+          {
+            id:'i05', type:'simple',
+            stmt:`Développer : <span class="m">(3x − 2)²</span><br><span style="font-size:0.8rem;color:var(--muted)">Entrer le <b>coefficient de x</b> (attention au signe !)</span>`,
+            ans:{v:-12, display:'9x² − 12x + 4', hint:`a=3x, b=2 → 9x² − 2×3x×2 + 4 = 9x²+<b>−12</b>x+4`}
+          },
+          {
+            id:'i06', type:'simple',
+            stmt:`Développer : <span class="m">(x − 7)²</span><br><span style="font-size:0.8rem;color:var(--muted)">Entrer le <b>terme constant</b></span>`,
+            ans:{v:49, display:'x² − 14x + 49', hint:`b²=7²=<b>49</b>`}
+          },
+        ]
+      },
+      {
+        label: '(a + b)(a − b) — Différence de deux carrés',
+        exercises: [
+          {
+            id:'i07', type:'simple',
+            stmt:`Développer : <span class="m">(x + 6)(x − 6)</span><br><span style="font-size:0.8rem;color:var(--muted)">Entrer le <b>terme constant</b> du résultat</span>`,
+            ans:{v:-36, display:'x² − 36', hint:`a²−b² = x²−6² = x²+<b>−36</b>`}
+          },
+          {
+            id:'i08', type:'simple',
+            stmt:`Développer : <span class="m">(2x + 1)(2x − 1)</span><br><span style="font-size:0.8rem;color:var(--muted)">Entrer le <b>terme constant</b></span>`,
+            ans:{v:-1, display:'4x² − 1', hint:`(2x)²−1² = 4x²+<b>−1</b>`}
+          },
+          {
+            id:'i09', type:'simple',
+            stmt:`Développer : <span class="m">(x + 10)(x − 10)</span><br><span style="font-size:0.8rem;color:var(--muted)">Entrer le <b>terme constant</b></span>`,
+            ans:{v:-100, display:'x² − 100', hint:`x²−100 : terme constant = <b>−100</b>`}
+          },
+        ]
+      },
+      {
+        label: 'Factorisation — reconnaître l\'identité',
+        exercises: [
+          {
+            id:'i10', type:'simple',
+            stmt:`Factoriser : <span class="m">x² − 49</span><br><span style="font-size:0.8rem;color:var(--muted)">Entrer b² (le terme constant de b dans la factorisation)</span>`,
+            ans:{v:7, display:'(x+7)(x−7)', hint:`x²−49 = x²−7² = (x+7)(x−7) → b=<b>7</b>`}
+          },
+          {
+            id:'i11', type:'simple',
+            stmt:`Factoriser : <span class="m">x² + 6x + 9</span><br><span style="font-size:0.8rem;color:var(--muted)">Entrer b (entier positif tel que résultat = (x+b)²)</span>`,
+            ans:{v:3, display:'(x+3)²', hint:`x²+6x+9 = (x+3)² → b=<b>3</b>`}
+          },
+          {
+            id:'i12', type:'simple',
+            stmt:`Factoriser : <span class="m">4x² − 25</span><br><span style="font-size:0.8rem;color:var(--muted)">Entrer b (entier tel que résultat = (2x+b)(2x−b))</span>`,
+            ans:{v:5, display:'(2x+5)(2x−5)', hint:`(2x)²−5² = (2x+5)(2x−5) → b=<b>5</b>`}
+          },
+        ]
+      }
+    ]
+  }
+];
+
+/* ════════════════════════════════════════════════
+   RENDER
+   ================================================ */
+function render() {
+  const root = document.getElementById('root');
+
+  sections.forEach(sec => {
+    // register answers
+    sec.categories.forEach(cat => {
+      cat.exercises.forEach(ex => {
+        window['ans_'+ex.id] = ex.ans;
+      });
+    });
+
+    const el = document.createElement('section');
+    el.className = 'section';
+    el.id = sec.id;
+    el.style.setProperty('--c', sec.color);
+
+    // header
+    el.innerHTML = `
+      <div class="section-header">
+        <span class="section-num">${sec.num}</span>
+        <h2 class="section-title">${sec.title}</h2>
+      </div>
+      <div class="section-divider"></div>
+
+      <div class="cours-card">
+        <button class="cours-toggle" onclick="toggleCours(this)">
+          <span class="cours-icon">📖</span>
+          Rappel de cours — ${sec.title}
+          <span class="cours-arrow">▼</span>
+        </button>
+        <div class="cours-body">${sec.cours}</div>
+      </div>
+    `;
+
+    // categories + exercises
+    sec.categories.forEach(cat => {
+      const catLabel = document.createElement('div');
+      catLabel.className = 'cat-label';
+      catLabel.textContent = cat.label;
+      el.appendChild(catLabel);
+
+      const grid = document.createElement('div');
+      grid.className = 'ex-grid';
+
+      cat.exercises.forEach((ex, i) => {
+        const card = document.createElement('div');
+        card.className = 'ex-card';
+        card.id = 'card-'+ex.id;
+        card.style.setProperty('--c', sec.color);
+
+        const inputHTML = ex.type === 'frac' ? inputFrac(ex.id) : inputSimple(ex.id);
+
+        card.innerHTML = `
+          <div class="ex-num">Exercice ${ex.id.toUpperCase()}</div>
+          <div class="ex-stmt">${ex.stmt}</div>
+          ${inputHTML}
+        `;
+        grid.appendChild(card);
+      });
+
+      el.appendChild(grid);
+    });
+
+    root.appendChild(el);
+    observer.observe(el);
+  });
+}
+
+render();
+</script>
+</body>
+</html>
